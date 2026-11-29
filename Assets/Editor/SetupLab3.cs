@@ -67,8 +67,9 @@ public static class SetupLab3
         Debug.Log("=== Starting Automated Setup for Lab 3 ===");
         try
         {
-            // 0. Import character textures as Sprites
+            // 0. Import character textures as Sprites & fix tileset 16x16
             SetupCharacterTextures();
+            Sprite platformTile = SetupTileset16x16();
 
             // 1. AudioMixer setup
             AudioMixerGroup sfxGroup = SetupAudioMixer();
@@ -77,7 +78,7 @@ public static class SetupLab3
             var (idleClip, runClip, animController) = SetupAnimations();
 
             // 3. Scene setup
-            SetupScene(sfxGroup, animController);
+            SetupScene(sfxGroup, animController, platformTile);
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
@@ -263,7 +264,57 @@ public static class SetupLab3
         return (idleClip, runClip, controller);
     }
 
-    public static void SetupScene(AudioMixerGroup sfxGroup, RuntimeAnimatorController animController)
+    public static Sprite SetupTileset16x16()
+    {
+        string path = "Assets/Art/Tilesets/monochrome_tilemap_transparent_packed.png";
+        TextureImporter importer = AssetImporter.GetAtPath(path) as TextureImporter;
+        if (importer != null)
+        {
+            importer.textureType = TextureImporterType.Sprite;
+            importer.spriteImportMode = SpriteImportMode.Multiple;
+            importer.spritePixelsPerUnit = 16;
+            importer.filterMode = FilterMode.Point;
+            importer.textureCompression = TextureImporterCompression.Uncompressed;
+            importer.mipmapEnabled = false;
+
+            List<SpriteMetaData> metas = new List<SpriteMetaData>();
+            int tileIndex = 0;
+            for (int y = 320 - 16; y >= 0; y -= 16)
+            {
+                for (int x = 0; x < 320; x += 16)
+                {
+                    SpriteMetaData smd = new SpriteMetaData();
+                    smd.name = $"tile_{tileIndex:D4}";
+                    smd.rect = new Rect(x, y, 16, 16);
+                    smd.pivot = new Vector2(0.5f, 0.5f);
+                    smd.alignment = (int)SpriteAlignment.Center;
+                    metas.Add(smd);
+                    tileIndex++;
+                }
+            }
+            importer.spritesheet = metas.ToArray();
+            EditorUtility.SetDirty(importer);
+            importer.SaveAndReimport();
+        }
+
+        UnityEngine.Object[] assets = AssetDatabase.LoadAllAssetsAtPath(path);
+        Sprite bestTile = null;
+        if (assets != null)
+        {
+            foreach (var a in assets)
+            {
+                if (a is Sprite s)
+                {
+                    if (s.name == "tile_0007") return s;
+                    if (s.name == "tile_0009" && bestTile == null) bestTile = s;
+                    if (bestTile == null) bestTile = s;
+                }
+            }
+        }
+        return bestTile;
+    }
+
+    public static void SetupScene(AudioMixerGroup sfxGroup, RuntimeAnimatorController animController, Sprite platformTile)
     {
         string scenePath = "Assets/Scenes/Level01.unity";
         Scene scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
@@ -305,12 +356,44 @@ public static class SetupLab3
         int groundLayerIndex = LayerMask.NameToLayer("Ground");
         if (groundLayerIndex == -1) groundLayerIndex = 8;
 
+        Material unlitMat = AssetDatabase.GetBuiltinExtraResource<Material>("Sprites-Default.mat");
+        Color platformColor = new Color(110f / 255f, 118f / 255f, 130f / 255f, 1f);
+
         string platformPrefabPath = "Assets/Prefabs/Platform.prefab";
         GameObject platformPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(platformPrefabPath);
         if (platformPrefab != null)
         {
             platformPrefab.layer = groundLayerIndex;
+            SpriteRenderer psr = platformPrefab.GetComponent<SpriteRenderer>();
+            if (psr != null)
+            {
+                if (platformTile != null) psr.sprite = platformTile;
+                if (unlitMat != null) psr.sharedMaterial = unlitMat;
+                psr.color = platformColor;
+            }
             EditorUtility.SetDirty(platformPrefab);
+        }
+
+        // Update all platform/ground blocks in GAMEPLAY to 1x1 tile and unlit material
+        foreach (Transform child in gameplay.transform)
+        {
+            if (child.name.StartsWith("Ground") || child.name.StartsWith("Platform"))
+            {
+                child.gameObject.layer = groundLayerIndex;
+                SpriteRenderer csr = child.GetComponent<SpriteRenderer>();
+                if (csr != null)
+                {
+                    if (platformTile != null) csr.sprite = platformTile;
+                    if (unlitMat != null) csr.sharedMaterial = unlitMat;
+                    csr.color = platformColor;
+                }
+                BoxCollider2D ccol = child.GetComponent<BoxCollider2D>();
+                if (ccol != null)
+                {
+                    ccol.size = new Vector2(1f, 1f);
+                    ccol.offset = Vector2.zero;
+                }
+            }
         }
 
         // 5. Setup Player GameObject
@@ -330,6 +413,7 @@ public static class SetupLab3
         SpriteRenderer sr = player.GetComponent<SpriteRenderer>();
         if (sr == null) sr = player.AddComponent<SpriteRenderer>();
         sr.sprite = idle0;
+        if (unlitMat != null) sr.sharedMaterial = unlitMat;
         sr.color = new Color(76f / 255f, 201f / 255f, 240f / 255f, 1f); // #4CC9F0
         sr.sortingLayerName = "Player";
         sr.sortingOrder = 0;
