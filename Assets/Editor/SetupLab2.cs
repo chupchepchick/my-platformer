@@ -114,7 +114,7 @@ public static class SetupLab2
         SpriteRenderer pr = platformSource.AddComponent<SpriteRenderer>();
         if (groundSprite != null) pr.sprite = groundSprite;
         pr.sortingLayerName = "Environment";
-        pr.orderInLayer = 0;
+        pr.sortingOrder = 0;
         BoxCollider2D col = platformSource.AddComponent<BoxCollider2D>();
         col.size = new Vector2(1f, 1f);
 
