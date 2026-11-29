@@ -16,97 +16,97 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
     public @PlayerControls()
     {
         asset = InputActionAsset.FromJson(@"{
-    \"name\": \"PlayerControls\",
-    \"maps\": [
+    ""name"": ""PlayerControls"",
+    ""maps"": [
         {
-            \"name\": \"Player\",
-            \"id\": \"2b3e4f5a-6b7c-8d9e-0f1a-2b3c4d5e6f7a\",
-            \"actions\": [
+            ""name"": ""Player"",
+            ""id"": ""2b3e4f5a-6b7c-8d9e-0f1a-2b3c4d5e6f7a"",
+            ""actions"": [
                 {
-                    \"name\": \"Move\",
-                    \"type\": \"Value\",
-                    \"id\": \"3c4d5e6f-7a8b-9c0d-1e2f-3a4b5c6d7e8f\",
-                    \"expectedControlType\": \"Vector2\",
-                    \"processors\": \"\",
-                    \"interactions\": \"\",
-                    \"initialStateCheck\": true
+                    ""name"": ""Move"",
+                    ""type"": ""Value"",
+                    ""id"": ""3c4d5e6f-7a8b-9c0d-1e2f-3a4b5c6d7e8f"",
+                    ""expectedControlType"": ""Vector2"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": true
                 },
                 {
-                    \"name\": \"Jump\",
-                    \"type\": \"Button\",
-                    \"id\": \"4d5e6f7a-8b9c-0d1e-2f3a-4b5c6d7e8f9a\",
-                    \"expectedControlType\": \"\",
-                    \"processors\": \"\",
-                    \"interactions\": \"\",
-                    \"initialStateCheck\": false
+                    ""name"": ""Jump"",
+                    ""type"": ""Button"",
+                    ""id"": ""4d5e6f7a-8b9c-0d1e-2f3a-4b5c6d7e8f9a"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
                 }
             ],
-            \"bindings\": [
+            ""bindings"": [
                 {
-                    \"name\": \"2D Vector\",
-                    \"id\": \"5e6f7a8b-9c0d-1e2f-3a4b-5c6d7e8f9a0b\",
-                    \"path\": \"2DVector\",
-                    \"interactions\": \"\",
-                    \"processors\": \"\",
-                    \"groups\": \"\",
-                    \"action\": \"Move\",
-                    \"isComposite\": true,
-                    \"isPartOfComposite\": false
+                    ""name"": ""2D Vector"",
+                    ""id"": ""5e6f7a8b-9c0d-1e2f-3a4b-5c6d7e8f9a0b"",
+                    ""path"": ""2DVector"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Move"",
+                    ""isComposite"": true,
+                    ""isPartOfComposite"": false
                 },
                 {
-                    \"name\": \"up\",
-                    \"id\": \"6f7a8b9c-0d1e-2f3a-4b5c-6d7e8f9a0b1c\",
-                    \"path\": \"<Keyboard>/w\",
-                    \"interactions\": \"\",
-                    \"processors\": \"\",
-                    \"groups\": \"\",
-                    \"action\": \"Move\",
-                    \"isComposite\": false,
-                    \"isPartOfComposite\": true
+                    ""name"": ""up"",
+                    ""id"": ""6f7a8b9c-0d1e-2f3a-4b5c-6d7e8f9a0b1c"",
+                    ""path"": ""<Keyboard>/w"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Move"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
                 },
                 {
-                    \"name\": \"down\",
-                    \"id\": \"7a8b9c0d-1e2f-3a4b-5c6d-7e8f9a0b1c2d\",
-                    \"path\": \"<Keyboard>/s\",
-                    \"interactions\": \"\",
-                    \"processors\": \"\",
-                    \"groups\": \"\",
-                    \"action\": \"Move\",
-                    \"isComposite\": false,
-                    \"isPartOfComposite\": true
+                    ""name"": ""down"",
+                    ""id"": ""7a8b9c0d-1e2f-3a4b-5c6d-7e8f9a0b1c2d"",
+                    ""path"": ""<Keyboard>/s"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Move"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
                 },
                 {
-                    \"name\": \"left\",
-                    \"id\": \"8b9c0d1e-2f3a-4b5c-6d7e-8f9a0b1c2d3e\",
-                    \"path\": \"<Keyboard>/a\",
-                    \"interactions\": \"\",
-                    \"processors\": \"\",
-                    \"groups\": \"\",
-                    \"action\": \"Move\",
-                    \"isComposite\": false,
-                    \"isPartOfComposite\": true
+                    ""name"": ""left"",
+                    ""id"": ""8b9c0d1e-2f3a-4b5c-6d7e-8f9a0b1c2d3e"",
+                    ""path"": ""<Keyboard>/a"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Move"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
                 },
                 {
-                    \"name\": \"right\",
-                    \"id\": \"9c0d1e2f-3a4b-5c6d-7e8f-9a0b1c2d3e4f\",
-                    \"path\": \"<Keyboard>/d\",
-                    \"interactions\": \"\",
-                    \"processors\": \"\",
-                    \"groups\": \"\",
-                    \"action\": \"Move\",
-                    \"isComposite\": false,
-                    \"isPartOfComposite\": true
+                    ""name"": ""right"",
+                    ""id"": ""9c0d1e2f-3a4b-5c6d-7e8f-9a0b1c2d3e4f"",
+                    ""path"": ""<Keyboard>/d"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Move"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
                 },
                 {
-                    \"name\": \"\",
-                    \"id\": \"0d1e2f3a-4b5c-6d7e-8f9a-0b1c2d3e4f5a\",
-                    \"path\": \"<Keyboard>/space\",
-                    \"interactions\": \"\",
-                    \"processors\": \"\",
-                    \"groups\": \"\",
-                    \"action\": \"Jump\",
-                    \"isComposite\": false,
-                    \"isPartOfComposite\": false
+                    ""name"": """",
+                    ""id"": ""0d1e2f3a-4b5c-6d7e-8f9a-0b1c2d3e4f5a"",
+                    ""path"": ""<Keyboard>/space"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Jump"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
                 }
             ]
         }
