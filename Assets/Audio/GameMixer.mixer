@@ -68,7 +68,13 @@ AudioMixerController:
   m_EnableSuspend: 1
   m_UpdateMode: 0
   m_ExposedParameters: []
-  m_AudioMixerGroupViews: []
+  m_AudioMixerGroupViews:
+  - guids:
+    - ebed2ff309dd9924eb25bdc01a21bf5f
+    - 1f21b140253a0ce49975ee9ccef437e9
+    - 12b0ddf925ba4b746885f66f71871781
+    - 0190704ef53eb8546a41caea40f55421
+    name: View
   m_CurrentViewIndex: 0
   m_TargetSnapshot: {fileID: 24500006}
 --- !u!243 &24300002
