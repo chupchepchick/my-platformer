@@ -33,7 +33,6 @@ public static class SetupLab3
                 ti.filterMode = FilterMode.Point;
                 ti.textureCompression = TextureImporterCompression.Uncompressed;
                 ti.spritePivot = new Vector2(0.5f, 0f);
-                ti.alignment = (int)SpriteAlignment.BottomCenter;
                 EditorUtility.SetDirty(ti);
                 ti.SaveAndReimport();
                 Debug.Log($"Texture {n} imported as Sprite (Pivot: Bottom, Point, PPU: 16).");
