@@ -1,0 +1,11 @@
+fileFormatVersion: 2
+guid: 6f7e8a9b0c1d2e3f4a5b6c7d8e9f0a1b
+InputActionImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+  m_GenerateWrapperCode: 1
+  m_WrapperCodePath: Assets/Settings/PlayerControls.cs
+  m_WrapperClassName: PlayerControls
+  m_WrapperCodeNamespace:
