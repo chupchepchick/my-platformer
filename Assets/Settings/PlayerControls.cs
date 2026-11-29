@@ -126,7 +126,7 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
                     ""groups"": """",
                     ""action"": ""Interact"",
                     ""isComposite"": false,
-                    "isPartOfComposite": false
+                    ""isPartOfComposite"": false
                 }
             ]
         }
