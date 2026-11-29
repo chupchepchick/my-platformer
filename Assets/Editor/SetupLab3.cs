@@ -17,6 +17,30 @@ public static class SetupLab3
     {
     }
 
+    public static void SetupCharacterTextures()
+    {
+        string[] names = new string[] { "player_idle_0", "player_idle_1", "player_run_0", "player_run_1" };
+        foreach (var n in names)
+        {
+            string p = $"Assets/Art/Characters/{n}.png";
+            AssetDatabase.ImportAsset(p, ImportAssetOptions.ForceUpdate);
+            TextureImporter ti = AssetImporter.GetAtPath(p) as TextureImporter;
+            if (ti != null)
+            {
+                ti.textureType = TextureImporterType.Sprite;
+                ti.spriteImportMode = SpriteImportMode.Single;
+                ti.spritePixelsPerUnit = 16;
+                ti.filterMode = FilterMode.Point;
+                ti.textureCompression = TextureImporterCompression.Uncompressed;
+                ti.spritePivot = new Vector2(0.5f, 0f);
+                ti.alignment = (int)SpriteAlignment.BottomCenter;
+                EditorUtility.SetDirty(ti);
+                ti.SaveAndReimport();
+                Debug.Log($"Texture {n} imported as Sprite (Pivot: Bottom, Point, PPU: 16).");
+            }
+        }
+    }
+
     private static Sprite LoadSprite(string path)
     {
         Sprite s = AssetDatabase.LoadAssetAtPath<Sprite>(path);
@@ -39,13 +63,14 @@ public static class SetupLab3
         if (EditorApplication.isPlaying)
         {
             EditorApplication.isPlaying = false;
-            Debug.LogWarning("Play mode was stopped before running Setup. Please click 'Lab3 -> Run Setup' again now!");
-            return;
         }
 
         Debug.Log("=== Starting Automated Setup for Lab 3 ===");
         try
         {
+            // 0. Import character textures as Sprites
+            SetupCharacterTextures();
+
             // 1. AudioMixer setup
             AudioMixerGroup sfxGroup = SetupAudioMixer();
 
@@ -145,7 +170,7 @@ public static class SetupLab3
 
         if (idle0 == null || run0 == null)
         {
-            Debug.LogError("Player character sprites not found!");
+            Debug.LogError($"Player character sprites failed to load! idle0: {idle0 != null}, run0: {run0 != null}");
         }
 
         // 2. Idle Clip
@@ -224,6 +249,17 @@ public static class SetupLab3
 
             EditorUtility.SetDirty(controller);
         }
+        else
+        {
+            // Ensure motions are bound
+            var rootStateMachine = controller.layers[0].stateMachine;
+            foreach (var state in rootStateMachine.states)
+            {
+                if (state.state.name == "Player_Idle") state.state.motion = idleClip;
+                if (state.state.name == "Player_Run") state.state.motion = runClip;
+            }
+            EditorUtility.SetDirty(controller);
+        }
 
         return (idleClip, runClip, controller);
     }
@@ -288,7 +324,7 @@ public static class SetupLab3
         }
 
         player.layer = 0; // Default layer
-        player.transform.position = new Vector3(0f, -1f, 0f); // Above the ground at y=-4
+        player.transform.position = new Vector3(0f, -2f, 0f);
 
         // SpriteRenderer
         Sprite idle0 = LoadSprite("Assets/Art/Characters/player_idle_0.png");
@@ -298,6 +334,7 @@ public static class SetupLab3
         sr.color = new Color(76f / 255f, 201f / 255f, 240f / 255f, 1f); // #4CC9F0
         sr.sortingLayerName = "Player";
         sr.sortingOrder = 0;
+        EditorUtility.SetDirty(sr);
 
         // Rigidbody2D
         Rigidbody2D rb = player.GetComponent<Rigidbody2D>();
@@ -396,9 +433,9 @@ public static class SetupLab3
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
 
-        // Select player so it is highlighted in Editor
+        // Focus and select Player
         Selection.activeGameObject = player;
-        Debug.Log("Level01 scene successfully configured with Player!");
+        Debug.Log("Level01 scene successfully configured with visible Player Sprite!");
     }
 }
 #endif
