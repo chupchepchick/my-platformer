@@ -15,18 +15,34 @@ public static class SetupLab3
 {
     static SetupLab3()
     {
-        EditorApplication.delayCall += () =>
+    }
+
+    private static Sprite LoadSprite(string path)
+    {
+        Sprite s = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+        if (s != null) return s;
+
+        UnityEngine.Object[] assets = AssetDatabase.LoadAllAssetsAtPath(path);
+        if (assets != null)
         {
-            if (!File.Exists("Assets/Audio/GameMixer.mixer") || !File.Exists("Assets/Art/Characters/PlayerAnimatorController.controller"))
+            foreach (var a in assets)
             {
-                RunSetup();
+                if (a is Sprite sp) return sp;
             }
-        };
+        }
+        return null;
     }
 
     [MenuItem("Lab3/Run Setup")]
     public static void RunSetup()
     {
+        if (EditorApplication.isPlaying)
+        {
+            EditorApplication.isPlaying = false;
+            Debug.LogWarning("Play mode was stopped before running Setup. Please click 'Lab3 -> Run Setup' again now!");
+            return;
+        }
+
         Debug.Log("=== Starting Automated Setup for Lab 3 ===");
         try
         {
@@ -122,15 +138,14 @@ public static class SetupLab3
 
     public static (AnimationClip, AnimationClip, RuntimeAnimatorController) SetupAnimations()
     {
-        // 1. Load player sprites
-        Sprite idle0 = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Characters/player_idle_0.png");
-        Sprite idle1 = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Characters/player_idle_1.png");
-        Sprite run0 = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Characters/player_run_0.png");
-        Sprite run1 = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Characters/player_run_1.png");
+        Sprite idle0 = LoadSprite("Assets/Art/Characters/player_idle_0.png");
+        Sprite idle1 = LoadSprite("Assets/Art/Characters/player_idle_1.png");
+        Sprite run0 = LoadSprite("Assets/Art/Characters/player_run_0.png");
+        Sprite run1 = LoadSprite("Assets/Art/Characters/player_run_1.png");
 
         if (idle0 == null || run0 == null)
         {
-            Debug.LogWarning("Player character sprites not found or not imported as Sprites!");
+            Debug.LogError("Player character sprites not found!");
         }
 
         // 2. Idle Clip
@@ -138,60 +153,45 @@ public static class SetupLab3
         AnimationClip idleClip = AssetDatabase.LoadAssetAtPath<AnimationClip>(idlePath);
         if (idleClip == null)
         {
-            idleClip = new AnimationClip();
-            idleClip.name = "Player_Idle";
-            idleClip.frameRate = 8;
-
-            EditorCurveBinding spriteBinding = new EditorCurveBinding
-            {
-                type = typeof(SpriteRenderer),
-                path = "",
-                propertyName = "m_Sprite"
-            };
-
-            ObjectReferenceKeyframe[] keyframes = new ObjectReferenceKeyframe[2];
-            keyframes[0] = new ObjectReferenceKeyframe { time = 0f, value = idle0 };
-            keyframes[1] = new ObjectReferenceKeyframe { time = 0.125f, value = idle1 != null ? idle1 : idle0 };
-
-            AnimationUtility.SetObjectReferenceCurve(idleClip, spriteBinding, keyframes);
-
-            AnimationClipSettings settings = AnimationUtility.GetAnimationClipSettings(idleClip);
-            settings.loopTime = true;
-            AnimationUtility.SetAnimationClipSettings(idleClip, settings);
-
+            idleClip = new AnimationClip { name = "Player_Idle", frameRate = 8 };
             AssetDatabase.CreateAsset(idleClip, idlePath);
-            Debug.Log("Created Player_Idle.anim");
         }
+
+        EditorCurveBinding spriteBinding = new EditorCurveBinding
+        {
+            type = typeof(SpriteRenderer),
+            path = "",
+            propertyName = "m_Sprite"
+        };
+
+        ObjectReferenceKeyframe[] idleKeyframes = new ObjectReferenceKeyframe[2];
+        idleKeyframes[0] = new ObjectReferenceKeyframe { time = 0f, value = idle0 };
+        idleKeyframes[1] = new ObjectReferenceKeyframe { time = 0.125f, value = idle1 != null ? idle1 : idle0 };
+        AnimationUtility.SetObjectReferenceCurve(idleClip, spriteBinding, idleKeyframes);
+
+        AnimationClipSettings idleSettings = AnimationUtility.GetAnimationClipSettings(idleClip);
+        idleSettings.loopTime = true;
+        AnimationUtility.SetAnimationClipSettings(idleClip, idleSettings);
+        EditorUtility.SetDirty(idleClip);
 
         // 3. Run Clip
         string runPath = "Assets/Art/Characters/Player_Run.anim";
         AnimationClip runClip = AssetDatabase.LoadAssetAtPath<AnimationClip>(runPath);
         if (runClip == null)
         {
-            runClip = new AnimationClip();
-            runClip.name = "Player_Run";
-            runClip.frameRate = 8;
-
-            EditorCurveBinding spriteBinding = new EditorCurveBinding
-            {
-                type = typeof(SpriteRenderer),
-                path = "",
-                propertyName = "m_Sprite"
-            };
-
-            ObjectReferenceKeyframe[] keyframes = new ObjectReferenceKeyframe[2];
-            keyframes[0] = new ObjectReferenceKeyframe { time = 0f, value = run0 };
-            keyframes[1] = new ObjectReferenceKeyframe { time = 0.125f, value = run1 != null ? run1 : run0 };
-
-            AnimationUtility.SetObjectReferenceCurve(runClip, spriteBinding, keyframes);
-
-            AnimationClipSettings settings = AnimationUtility.GetAnimationClipSettings(runClip);
-            settings.loopTime = true;
-            AnimationUtility.SetAnimationClipSettings(runClip, settings);
-
+            runClip = new AnimationClip { name = "Player_Run", frameRate = 8 };
             AssetDatabase.CreateAsset(runClip, runPath);
-            Debug.Log("Created Player_Run.anim");
         }
+
+        ObjectReferenceKeyframe[] runKeyframes = new ObjectReferenceKeyframe[2];
+        runKeyframes[0] = new ObjectReferenceKeyframe { time = 0f, value = run0 };
+        runKeyframes[1] = new ObjectReferenceKeyframe { time = 0.125f, value = run1 != null ? run1 : run0 };
+        AnimationUtility.SetObjectReferenceCurve(runClip, spriteBinding, runKeyframes);
+
+        AnimationClipSettings runSettings = AnimationUtility.GetAnimationClipSettings(runClip);
+        runSettings.loopTime = true;
+        AnimationUtility.SetAnimationClipSettings(runClip, runSettings);
+        EditorUtility.SetDirty(runClip);
 
         // 4. Animator Controller
         string controllerPath = "Assets/Art/Characters/PlayerAnimatorController.controller";
@@ -223,7 +223,6 @@ public static class SetupLab3
             runToIdle.AddCondition(AnimatorConditionMode.Less, 0.1f, "Speed");
 
             EditorUtility.SetDirty(controller);
-            Debug.Log("Created PlayerAnimatorController.controller with Speed parameter and transitions.");
         }
 
         return (idleClip, runClip, controller);
@@ -254,31 +253,20 @@ public static class SetupLab3
             if (mainCam.GetComponent<CameraShake>() == null)
             {
                 mainCam.gameObject.AddComponent<CameraShake>();
-                Debug.Log("Added CameraShake to Main Camera.");
             }
         }
 
         // 2. Ensure SYSTEMS has HitStop
         GameObject systems = GameObject.Find("SYSTEMS");
-        if (systems == null)
-        {
-            systems = new GameObject("SYSTEMS");
-        }
+        if (systems == null) systems = new GameObject("SYSTEMS");
         HitStop hitStop = systems.GetComponent<HitStop>();
-        if (hitStop == null)
-        {
-            hitStop = systems.AddComponent<HitStop>();
-            Debug.Log("Added HitStop to SYSTEMS.");
-        }
+        if (hitStop == null) hitStop = systems.AddComponent<HitStop>();
 
         // 3. Locate or create GAMEPLAY
         GameObject gameplay = GameObject.Find("GAMEPLAY");
-        if (gameplay == null)
-        {
-            gameplay = new GameObject("GAMEPLAY");
-        }
+        if (gameplay == null) gameplay = new GameObject("GAMEPLAY");
 
-        // 4. Ensure Ground layer on platform prefab and scene platforms
+        // 4. Ensure Ground layer on platform prefab
         int groundLayerIndex = LayerMask.NameToLayer("Ground");
         if (groundLayerIndex == -1) groundLayerIndex = 8;
 
@@ -296,18 +284,18 @@ public static class SetupLab3
         {
             player = new GameObject("Player");
             player.transform.SetParent(gameplay.transform, false);
-            player.transform.position = new Vector3(0f, -2f, 0f);
             Debug.Log("Created Player GameObject in GAMEPLAY.");
         }
 
         player.layer = 0; // Default layer
+        player.transform.position = new Vector3(0f, -1f, 0f); // Above the ground at y=-4
 
         // SpriteRenderer
-        Sprite idle0 = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Characters/player_idle_0.png");
+        Sprite idle0 = LoadSprite("Assets/Art/Characters/player_idle_0.png");
         SpriteRenderer sr = player.GetComponent<SpriteRenderer>();
         if (sr == null) sr = player.AddComponent<SpriteRenderer>();
         sr.sprite = idle0;
-        sr.color = new Color(76f / 255f, 201f / 255f, 240f / 255f, 1f); // #4CC9F0 palette cyan
+        sr.color = new Color(76f / 255f, 201f / 255f, 240f / 255f, 1f); // #4CC9F0
         sr.sortingLayerName = "Player";
         sr.sortingOrder = 0;
 
@@ -327,7 +315,6 @@ public static class SetupLab3
         BoxCollider2D col = player.GetComponent<BoxCollider2D>();
         if (col == null) col = player.AddComponent<BoxCollider2D>();
         col.sharedMaterial = mat;
-        // Since character is 16x16 with bottom pivot (0.5, 0), bounds extend from y=0 to y=1, x=-0.5 to 0.5
         col.size = new Vector2(0.8f, 0.95f);
         col.offset = new Vector2(0f, 0.475f);
 
@@ -339,7 +326,6 @@ public static class SetupLab3
             gcObj.transform.SetParent(player.transform, false);
             gcObj.transform.localPosition = new Vector3(0f, 0f, 0f);
             groundCheck = gcObj.transform;
-            Debug.Log("Created GroundCheck child under Player.");
         }
 
         // Animator
@@ -352,10 +338,7 @@ public static class SetupLab3
         if (audioSource == null) audioSource = player.AddComponent<AudioSource>();
         audioSource.playOnAwake = false;
         audioSource.loop = false;
-        if (sfxGroup != null)
-        {
-            audioSource.outputAudioMixerGroup = sfxGroup;
-        }
+        if (sfxGroup != null) audioSource.outputAudioMixerGroup = sfxGroup;
 
         // Footstep clips
         AudioClip clip0 = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/footstep_carpet_000.ogg");
@@ -370,7 +353,6 @@ public static class SetupLab3
         PlayerController pc = player.GetComponent<PlayerController>();
         if (pc == null) pc = player.AddComponent<PlayerController>();
 
-        // Set fields via SerializedObject to persist in scene
         SerializedObject so = new SerializedObject(pc);
         so.Update();
 
@@ -413,7 +395,10 @@ public static class SetupLab3
 
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
-        Debug.Log("Level01 scene successfully configured with Player, GroundCheck, CameraRig, HitStop, and AudioMixer!");
+
+        // Select player so it is highlighted in Editor
+        Selection.activeGameObject = player;
+        Debug.Log("Level01 scene successfully configured with Player!");
     }
 }
 #endif
